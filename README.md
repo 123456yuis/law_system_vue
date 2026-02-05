@@ -1,29 +1,203 @@
-# law_system
+# 法律案件管理系统
 
-This template should help get you started developing with Vue 3 in Vite.
+一个基于 Vue 3 + Element Plus 的现代化法律案件管理系统，为律师事务所和法律服务机构提供全面的案件管理解决方案。
 
-## Recommended IDE Setup
+## 🚀 项目特色
 
-[VSCode](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+- **现代化技术栈**: Vue 3 + Element Plus + Vite
+- **响应式设计**: 完美适配桌面端和移动端
+- **模块化架构**: 清晰的代码结构和组件化设计
+- **数据可视化**: 集成 ECharts 提供丰富的统计图表
+- **权限管理**: 完整的用户认证和访问控制机制
 
-## Customize configuration
+## 📋 功能模块
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+### 案件管理
+- 案件列表查看与搜索
+- 案件新增、编辑、删除
+- 案件状态跟踪（待审核、已审核、已委托、已完成）
+- 案件分类管理
+- 批量操作支持
 
-## Project Setup
+### 客户管理
+- 客户信息管理
+- 客户预约管理
+- 客户评价管理
+- 客户关系维护
 
-```sh
+### 律师管理
+- 律师信息管理
+- 律师招聘管理
+- 律师案件分配
+- 律师绩效统计
+
+### 论坛管理
+- 法律论坛列表
+- 论坛详情查看
+- 法律知识分享
+
+### 统计分析
+- 案件数据统计
+- 业务趋势分析
+- 绩效报表生成
+
+### 系统管理
+- 用户登录认证
+- 个人信息管理
+- 密码修改
+- 头像设置
+
+## 🛠️ 技术栈
+
+### 前端框架
+- **Vue 3**: 现代化前端框架
+- **Vite**: 快速构建工具
+- **TypeScript**: 类型安全的JavaScript
+
+### UI组件库
+- **Element Plus**: 企业级UI组件库
+- **Vue Router**: 路由管理
+- **Pinia**: 状态管理
+
+### 数据可视化
+- **ECharts**: 数据图表库
+- **Vue-ECharts**: Vue ECharts封装
+
+### 开发工具
+- **Axios**: HTTP请求库
+- **Sass**: CSS预处理器
+- **Auto Import**: 自动导入插件
+
+## 📦 项目结构
+
+## 🚀 快速开始
+
+### 环境要求
+
+- Node.js >= 16.0.0
+- npm >= 7.0.0 或 pnpm >= 6.0.0
+
+### 安装依赖
+
+```bash
+# 使用 pnpm（推荐）
 pnpm install
+
+# 或使用 npm
+npm install
 ```
 
-### Compile and Hot-Reload for Development
+### 开发模式
 
-```sh
+```bash
+# 启动开发服务器
 pnpm dev
+
+# 或使用 npm
+npm run dev
 ```
 
-### Compile and Minify for Production
+### 生产构建
 
-```sh
+```bash
+# 构建生产版本
 pnpm build
+
+# 预览生产构建
+pnpm preview
 ```
+
+## 🔧 配置说明
+
+### 环境变量
+
+项目支持环境变量配置，可在根目录创建 `.env` 文件：
+
+```env
+# API基础地址
+VITE_API_BASE_URL=http://localhost:8080
+
+# 应用标题
+VITE_APP_TITLE=法律案件管理系统
+```
+
+### API配置
+
+API配置位于 `src/api/` 目录下，支持以下接口：
+
+- **案件管理**: `/lawer/case/*`
+- **客户管理**: `/lawer/client/*`
+- **律师管理**: `/lawer/lawer/*`
+- **论坛管理**: `/lawer/forum/*`
+
+## 📱 页面功能详解
+
+### 案件列表页面 (`/case/list`)
+- 案件数据表格展示
+- 高级搜索功能
+- 分页和排序
+- 批量操作支持
+- 数据导出功能
+
+### 客户管理页面 (`/client/list`)
+- 客户信息管理
+- 客户预约安排
+- 客户评价查看
+- 客户关系维护
+
+### 律师管理页面 (`/lawer/list`)
+- 律师信息维护
+- 律师招聘管理
+- 案件分配管理
+- 绩效统计分析
+
+## 🎨 界面特色
+
+- **现代化设计**: 采用Element Plus设计语言
+- **响应式布局**: 适配不同屏幕尺寸
+- **直观操作**: 清晰的用户交互流程
+- **数据可视化**: 丰富的图表展示
+
+## 🔒 权限管理
+
+系统采用基于token的认证机制：
+- 登录拦截：未登录用户自动跳转登录页
+- 权限验证：接口请求自动携带token
+- 会话管理：支持用户信息持久化存储
+
+## 📊 数据统计
+
+系统提供全面的数据统计功能：
+- 案件总数统计
+- 案件状态分布
+- 律师绩效分析
+- 业务趋势图表
+
+## 🐛 常见问题
+
+### Q: 案件列表数据获取失败？
+A: 检查API接口配置和后端服务状态，确保接口地址正确。
+
+### Q: 表单验证不通过？
+A: 检查表单验证规则配置，确保必填字段已正确填写。
+
+### Q: 页面样式异常？
+A: 检查Element Plus组件是否正确导入，确认CSS文件加载正常。
+
+## 🤝 贡献指南
+
+欢迎提交Issue和Pull Request来帮助改进项目。
+
+## 📄 许可证
+
+本项目采用MIT许可证。
+
+## 📞 联系方式
+
+如有问题或建议，请通过以下方式联系：
+- 提交GitHub Issue
+- 发送邮件至项目维护者
+
+---
+
+**法律案件管理系统** - 为法律行业提供专业的管理解决方案
