@@ -13,3 +13,13 @@ export const employeeRegister=({username,password})=>{
 export const getEmployeeInfo=()=>{
    return  request.get('/employee/current/info')
 }
+
+//律师登录接口
+export const lawyerLogin=({username,password})=>{
+    return request.post('/lawyer/login',{username,password})
+}
+
+//客户登录接口
+export const clientLogin=({username,password})=>{
+    return request.post('/client/login',{username,password})
+}

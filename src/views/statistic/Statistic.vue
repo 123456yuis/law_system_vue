@@ -1,23 +1,23 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
+import { getCaseCategoryStatistics, getLawyerCaseCount } from '@/api/case';
+import * as echarts from 'echarts'; 
+
+
+
 var option2 = computed(() => {
+    // 构建数据源
+    const source = [['score', 'amount', 'product']];
+    lawyerCaseData.value.forEach((item, index) => {
+        source.push([index + 1, item.caseCount, item.lawyerName]);
+    });
+    
     return {
         title: {
             text: '律师受理案件数量'
         },
         dataset: {
-            source: [
-                ['score', 'amount', 'product'],
-                [89.3, 58212, '律师1'],
-                [57.1, 78254, '律师2'],
-                [74.4, 41032, '律师3'],
-                [50.1, 12755, '律师4'],
-                [89.7, 20145, '律师5'],
-                [68.1, 79146, '律师6'],
-                [19.6, 91852, '律师7'],
-                [10.6, 101852, '律师8'],
-                [32.7, 20112, '律师9']
-            ]
+            source: source
         },
         xAxis: {},
         yAxis: { type: 'category' },
@@ -40,47 +40,17 @@ var option2 = computed(() => {
     }
 
 });
-//模拟数据value的字段对应Y轴，name字段对应X轴
-const data = ref([
-    //假数据
-    { value: 22012, name: '1月份' },
-    { value: 31011, name: '2月份' },
-    { value: 75010, name: '3月份' },
-    { value: 2501, name: '4月份' },
-    { value: 16010, name: '5月份' },
-    { value: 16010, name: '6月份' },
-    { value: 1601, name: '7月份' },
-    { value: 160144, name: '8月份' },
-    { value: 1454, name: '9月份' },
-    { value: 56877, name: '10月份' },
-    { value: 6447, name: '11月份' },
-    { value: 64566, name: '12月份' },
-])
 
-const option = computed(() => {
-    return {
-        title: {
-            text: '月收受案件总数量'
-        },
-        xAxis: {
-            type: 'category',
-            data: data.value.map(v => v.name)
-        },
-        yAxis: {
-            type: 'value',
-        },
-        series: [
-            {
-                type: 'line',
-                label: {
-                    show: true
-                },
-                data: data.value.map(v => v.value)
-            },
 
-        ]
-    }
-})
+// 案件分类统计数据
+const caseCategoryData = ref({
+    criminalCaseCount: 0,
+    civilCaseCount: 0,
+    administrativeCaseCount: 0
+});
+
+// 律师案件统计数据
+const lawyerCaseData = ref([]);
 
 const option3 = computed(() => {
     return {
@@ -98,7 +68,7 @@ const option3 = computed(() => {
                     position:'top'
                 },
                 type: 'bar',
-                data: [2377, 6733, 9872],
+                data: [caseCategoryData.value.criminalCaseCount, caseCategoryData.value.civilCaseCount, caseCategoryData.value.administrativeCaseCount],
                 itemStyle: {
                     color: function (params) {
                         // 根据数据索引返回不同的颜色
@@ -112,6 +82,53 @@ const option3 = computed(() => {
     }
 
 });
+
+// 获取案件分类统计数据
+const fetchCaseCategoryStatistics = async () => {
+    try {
+        console.log('开始获取案件分类统计数据...');
+        const response = await getCaseCategoryStatistics();
+        console.log('API响应完整内容:', response);
+        console.log('response.data:', response.data);
+        
+        if (response.data.code === 1 && response.data.data) {
+            console.log('条件满足，更新数据');
+            caseCategoryData.value = response.data.data;
+            console.log('更新后的 caseCategoryData:', caseCategoryData.value);
+        } else {
+            console.log('条件不满足，code:', response.data.code, 'data:', response.data.data);
+        }
+    } catch (error) {
+        console.error('获取案件分类统计数据失败:', error);
+    }
+};
+
+// 获取律师案件统计数据
+const fetchLawyerCaseCount = async () => {
+    try {
+        console.log('开始获取律师案件统计数据...');
+        const response = await getLawyerCaseCount();
+        console.log('API响应完整内容:', response);
+        console.log('response.data:', response.data);
+        
+        if (response.data.code === 1 && response.data.data) {
+            console.log('条件满足，更新数据');
+            lawyerCaseData.value = response.data.data;
+            console.log('更新后的 lawyerCaseData:', lawyerCaseData.value);
+        } else {
+            console.log('条件不满足，code:', response.data.code, 'data:', response.data.data);
+        }
+    } catch (error) {
+        console.error('获取律师案件统计数据失败:', error);
+    }
+};
+
+// 组件挂载时获取数据
+onMounted(() => {
+    fetchCaseCategoryStatistics();
+    fetchLawyerCaseCount();
+});
+
 const option4 = computed(() => {
     return {
         title: {
@@ -161,22 +178,17 @@ const option4 = computed(() => {
     <el-row :gutter="20">
         <el-col :span="12">
             <el-card class="card1">
-                <e-charts class="chart" :option="option" />
+                <e-charts class="chart" :option="option2" />
             </el-card>
         </el-col>
         <el-col :span="12">
             <el-card class="card1">
-                <e-charts class="chart" :option="option2" />
+                <e-charts class="chart" :option="option3" />
             </el-card>
         </el-col>
     </el-row>
     <br>
     <el-row :gutter="20">
-        <el-col :span="12" :gutter="20">
-            <el-card class="card1">
-                <e-charts class="chart" :option="option3" />
-            </el-card>
-        </el-col>
         <el-col :span="12">
             <el-card class="card1">
                 <e-charts class="chart" :option="option4" />

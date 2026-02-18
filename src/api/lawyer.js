@@ -1,5 +1,15 @@
 import request from '@/utils/request'
 
+// 律师登录
+export const lawyerLogin = ({ username, password }) => {
+    return request.post('/lawyer/login', { username, password })
+}
+
+// 获取当前律师信息
+export const getLawyerInfo = () => {
+    return request.get('/lawyer/current/info')
+}
+
 // 获取所有律师信息（分页）
 export const getAllLawyer = ({ page, size }) => {
     return request.post('/employee/pageAllLawyer', { page, size })

@@ -86,3 +86,12 @@ export const getCaseInfo = (caseId) => {
         }
     })
 }
+
+// 法律咨询
+export const legalChat = (chatData) => {
+    return request.post('/legal/chat', chatData, {
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+}

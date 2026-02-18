@@ -15,6 +15,19 @@ export const getCaseList = (params) => {
     }
     return request.post('/lawer/case/page', backendParams)
 }
+
+// 律师分页查询案件列表
+export const getLawyerCaseList = (params) => {
+    console.log("律师案件形参",params)
+    const backendParams = {
+        page: params.page || 1,
+        size: params.pageSize || 10,
+        clientName: params.clientName || "",
+        caseName: params.caseName || "",
+        caseType: params.caseType || ""
+    }
+    return request.post('/lawyer/case/page', backendParams)
+}
 // 根据ID获取案件详情
 export const getCaseById = (id) => {
     return request.get(`/lawer/case/${id}`)
@@ -93,9 +106,19 @@ export const getLawyerList = () => {
     return request.get('/employee/getAllLawyer')
 }
 
+// 律师获取律师列表（用于案件选择）
+export const getLawyerListForLawyer = () => {
+    return request.get('/lawyer/list')
+}
+
 // 获取客户列表
 export const getClientList = () => {
     return request.get('/client/getAllClients')
+}
+
+// 获取律师的客户列表
+export const getLawyerClientList = () => {
+    return request.get('/lawyer/client/list')
 }
 
 // 获取单个客户信息
@@ -110,5 +133,15 @@ export const getLawyerById = (id) => {
 
 // 获取案件类型列表
 export const getCaseTypeList = () => {
-    return request.get('/lawer/case/types')
+    return request.get('/lawyer/case/types')
+}
+
+// 获取案件分类统计
+export const getCaseCategoryStatistics = () => {
+    return request.get('/statistics/getCaseCategoryStatistics')
+}
+
+// 获取律师案件统计
+export const getLawyerCaseCount = () => {
+    return request.get('/statistics/getLawyerCaseCount')
 }

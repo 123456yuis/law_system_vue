@@ -1,4 +1,7 @@
 import './assets/main.css'
+import * as echarts from 'echarts'
+// 将 echarts 挂载到全局
+window.echarts = echarts
 import ElementPlus from 'element-plus'
 import { createApp } from 'vue'
 import pinia from '@/stores/index'
@@ -8,7 +11,11 @@ import App from './App.vue'
 import router from './router'
 // 引入echarts
 import Echarts from 'vue-echarts'
-import * as echarts from 'echarts'
+
+// main.js
+
+
+
 
 const app = createApp(App)
 //引入中文版Element-plus

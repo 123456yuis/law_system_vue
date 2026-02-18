@@ -2,11 +2,15 @@
 import { User, Lock } from '@element-plus/icons-vue'
 import { ref } from 'vue'
 import router from '@/router/index'
-import { employeeLogin, employeeRegister } from '@/api/employee';
+import { employeeLogin, employeeRegister, clientLogin } from '@/api/employee';
+import { lawyerLogin } from '@/api/lawyer';
 import {useEmployeeStore} from '@/stores/modules/employee'
+import {useLawyerStore} from '@/stores/modules/lawyer'
 import { ElMessage } from 'element-plus';
 const employeeStore=useEmployeeStore()
-const isRegister = ref(true)
+const lawyerStore=useLawyerStore()
+const isRegister = ref(false)
+const loginType = ref('admin')
 const formModel=ref({
     username:"",
     password:"",
@@ -21,13 +25,13 @@ const rules = {
   //自定义校验
   username: [
     { required: true, message: '请输入用户名', trigger: 'blur' },
-    { min: 5, max: 10, message: '用户名必须是5-10位的字符', trigger: 'blur' }
+    { min: 1, max: 20, message: '用户名必须是1-20位的字符', trigger: 'blur' }
   ],
   password: [
     { required: true, message: '请输入密码', trigger: 'blur' },
     {
-      pattern: /^\S{6,50}$/,
-      message: '密码必须是6-50位的非空字符',
+      pattern: /^\S{3,50}$/,
+      message: '密码必须是3-50位的非空字符',
       trigger: 'blur'
     },
   ],
@@ -56,11 +60,25 @@ const login=async()=>{
     await form.value.validate()
     //登录功能
     console.log(formModel.value);
-    const res= await employeeLogin(formModel.value);
-    //程序执行到这里说明登录成功
-    employeeStore.setToken(res.data.data.token)
-    ElMessage.success("登录成功")
-    router.push('/')
+    let res;
+    if (loginType.value === 'admin') {
+        res = await employeeLogin(formModel.value);
+        employeeStore.setToken(res.data.data.token)
+        ElMessage.success("登录成功")
+        router.push('/')
+    } else if (loginType.value === 'lawyer') {
+        res = await lawyerLogin(formModel.value);
+        console.log('律师登录响应:', res.data.data)
+        lawyerStore.setToken(res.data.data.token)
+        console.log('律师 token 已保存:', lawyerStore.token)
+        ElMessage.success("登录成功")
+        router.push('/lawyer')
+    } else if (loginType.value === 'client') {
+        res = await clientLogin(formModel.value);
+        employeeStore.setToken(res.data.data.token)
+        ElMessage.success("登录成功")
+        router.push('/')
+    }
 }
 
 const register=async()=>{
@@ -80,6 +98,16 @@ const register=async()=>{
         <el-col :span="12" class="bg"></el-col>
         <el-col :span="6" :offset="3" class="form">
             <el-card class="card">
+                <div class="corner-decoration">
+                    <div class="lantern">
+                        <div class="lantern-top"></div>
+                        <div class="lantern-body">
+                            <span class="lantern-text">福</span>
+                        </div>
+                        <div class="lantern-bottom"></div>
+                        <div class="tassel"></div>
+                    </div>
+                </div>
                 <el-form :model="formModel" :rules="rules" ref="form" size="large" autocomplete="off" v-if="isRegister">
                     <el-form-item>
                         <h1 class="word">注册</h1>
@@ -107,6 +135,13 @@ const register=async()=>{
                 <el-form :model="formModel" :rules="rules" ref="form" size="large" autocomplete="off" v-else>
                     <el-form-item>
                         <h1 class="word">登录</h1>
+                    </el-form-item>
+                    <el-form-item class="login-type">
+                        <el-radio-group v-model="loginType" size="large">
+                            <el-radio-button value="admin">管理员</el-radio-button>
+                            <el-radio-button value="lawyer">律师</el-radio-button>
+                            <el-radio-button value="client">客户</el-radio-button>
+                        </el-radio-group>
                     </el-form-item>
                     <el-form-item prop="username">
                         <el-input v-model="formModel.username" :prefix-icon="User" placeholder="请输入用户名"></el-input>
@@ -194,9 +229,115 @@ const register=async()=>{
             justify-content: space-between;
         }
 
+        .login-type {
+            margin-bottom: 20px;
+        }
+
+        .corner-decoration {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 10;
+
+            .lantern {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                animation: swing 3s ease-in-out infinite;
+                transform-origin: top center;
+
+                .lantern-top {
+                    width: 6px;
+                    height: 8px;
+                    background: #ffd700;
+                    border-radius: 2px;
+                }
+
+                .lantern-body {
+                    width: 36px;
+                    height: 44px;
+                    background: linear-gradient(135deg, #ff6b6b 0%, #e74c3c 100%);
+                    border-radius: 8px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    box-shadow: 0 3px 10px rgba(231, 76, 60, 0.4);
+                    position: relative;
+                    overflow: hidden;
+
+                    &::before {
+                        content: '';
+                        position: absolute;
+                        top: 5px;
+                        left: 5px;
+                        right: 5px;
+                        height: 2px;
+                        background: rgba(255, 255, 255, 0.3);
+                        border-radius: 2px;
+                    }
+
+                    .lantern-text {
+                        font-size: 18px;
+                        color: #ffd700;
+                        font-weight: bold;
+                        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+                    }
+                }
+
+                .lantern-bottom {
+                    width: 6px;
+                    height: 8px;
+                    background: #ffd700;
+                    border-radius: 2px;
+                }
+
+                .tassel {
+                    width: 3px;
+                    height: 22px;
+                    background: linear-gradient(to bottom, #ffd700 0%, #ff6b6b 100%);
+                    border-radius: 2px;
+                    position: relative;
+                    animation: tassel 2s ease-in-out infinite;
+
+                    &::before {
+                        content: '';
+                        position: absolute;
+                        bottom: -10px;
+                        left: 50%;
+                        transform: translateX(-50%);
+                        width: 14px;
+                        height: 14px;
+                        background: linear-gradient(to bottom, #ffd700 0%, #ff6b6b 100%);
+                        border-radius: 50%;
+                        opacity: 0.6;
+                    }
+                }
+            }
+        }
     }
     .card{
         background: url('@/assets/whiteBack.jpg');
+        border-radius: 10px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        position: relative;
+    }
+}
+
+@keyframes swing {
+    0%, 100% {
+        transform: rotate(-3deg);
+    }
+    50% {
+        transform: rotate(3deg);
+    }
+}
+
+@keyframes tassel {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(3px);
     }
 }
 </style>

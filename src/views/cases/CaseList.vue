@@ -14,6 +14,7 @@ import {
 // 案件管理相关的 API 函数导入
 import {
   getCaseList,
+  getLawyerCaseList,
   deleteCase,
   getCaseStatistics,
   exportCases,
@@ -21,7 +22,9 @@ import {
   addCase,
   updateCase,
   getLawyerList,
+  getLawyerListForLawyer,
   getClientList,
+  getLawyerClientList,
   getClientById,
   getLawyerById,
   getCaseTypeList
@@ -201,7 +204,8 @@ const resetStats = () => {
 /** 获取律师列表 */
 const fetchLawyerList = async () => {
   try {
-    const response = await getLawyerList()
+    const isLawyer = window.location.pathname.startsWith('/lawyer')
+    const response = isLawyer ? await getLawyerListForLawyer() : await getLawyerList()
     if (isSuccessResponse(response)) {
       lawyerList.value = response.data.data || []
     } else {
@@ -296,7 +300,8 @@ const fetchCaseList = async () => {
   loading.value = true
   try {
     const params = buildCaseListParams()
-    const response = await getCaseList(params)
+    const isLawyer = window.location.pathname.startsWith('/lawyer')
+    const response = isLawyer ? await getLawyerCaseList(params) : await getCaseList(params)
 
     if (isSuccessResponse(response)) {
       const records = response.data.data.records || []

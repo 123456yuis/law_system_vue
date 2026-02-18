@@ -1,5 +1,6 @@
 import axios from 'axios'
 import {useEmployeeStore} from '@/stores/modules/employee'
+import {useLawyerStore} from '@/stores/modules/lawyer'
 const baseURL = '/api'
 import { ElMessage } from 'element-plus'
 import router from '@/router'
@@ -12,9 +13,12 @@ const instance = axios.create({
 //请求拦截器
 instance.interceptors.request.use(
   (config) => {
-    // TODO 2. 携带token
     const employeeStore=useEmployeeStore()
-    if(employeeStore.token){
+    const lawyerStore=useLawyerStore()
+    
+    if((config.url?.startsWith('/lawyer') || config.url?.startsWith('/lawer') || config.url?.startsWith('/client') || config.url?.startsWith('/forum')) && lawyerStore.token){
+        config.headers.token=lawyerStore.token
+    }else if(employeeStore.token){
         config.headers.token=employeeStore.token
     }
     return config
@@ -27,7 +31,6 @@ instance.interceptors.response.use(
   (res) => {
     // TODO 3. 处理业务失败
     // TODO 4. 摘取核心响应数据
-    console.log(res);
     
     // 支持两种成功状态码：1 或 200
     if ((res.data.code == 1 || res.data.code === 200) && res.status == 200) {

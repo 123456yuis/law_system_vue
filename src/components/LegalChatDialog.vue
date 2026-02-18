@@ -104,6 +104,7 @@ const messages = ref([])
 const inputMessage = ref('')
 const loading = ref(false)
 const chatMessages = ref(null)
+const memoryId = ref(Date.now().toString())
 
 const sendMessage = async () => {
   if (!inputMessage.value.trim()) {
@@ -121,19 +122,50 @@ const sendMessage = async () => {
   loading.value = true
 
   try {
-    // 调用后端API获取AI回复
-    const response = await aiChat(userMessage)
-    
-    const reply = {
+    // 先添加一个空的助手消息，用于流式填充
+    const assistantIndex = messages.value.length
+    messages.value.push({
       role: 'assistant',
-      content: response.data || '抱歉，我无法理解您的问题，请尝试重新表述。'
+      content: ''
+    })
+    scrollToBottom()
+
+    // 调用后端API获取AI流式回复
+    const response = await aiChat(userMessage, memoryId.value)
+    
+    // 处理流式响应
+    const reader = response.body.getReader()
+    const decoder = new TextDecoder()
+    let accumulatedContent = ''
+    
+    while (true) {
+      const { done, value } = await reader.read()
+      
+      if (done) {
+        break
+      }
+      
+      // 解码数据块
+      const chunk = decoder.decode(value, { stream: true })
+      accumulatedContent += chunk
+      
+      // 更新消息内容
+      messages.value[assistantIndex].content = accumulatedContent
+      scrollToBottom()
     }
     
-    messages.value.push(reply)
-    scrollToBottom()
+    // 如果最终内容为空，显示默认消息
+    if (!accumulatedContent) {
+      messages.value[assistantIndex].content = '抱歉，我无法理解您的问题，请尝试重新表述。'
+    }
   } catch (error) {
     console.error('AI对话失败:', error)
     ElMessage.error('AI对话失败，请稍后重试')
+    
+    // 如果出错，移除最后一个助手消息
+    if (messages.value.length > 0 && messages.value[messages.value.length - 1].role === 'assistant') {
+      messages.value.pop()
+    }
   } finally {
     loading.value = false
   }
@@ -149,6 +181,7 @@ const scrollToBottom = () => {
 
 const clearHistory = () => {
   messages.value = []
+  memoryId.value = Date.now().toString()
   ElMessage.success('历史记录已清空')
 }
 </script>
